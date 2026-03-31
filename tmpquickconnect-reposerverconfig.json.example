@@ -1,0 +1,25 @@
+{
+  "mode": "hotspot",
+  "ble": {
+    "service_uuid": "6E400001-B5A3-F393-E0A9-E50E24DCCA9E",
+    "wifi_config_uuid": "6E400002-B5A3-F393-E0A9-E50E24DCCA9E",
+    "status_uuid": "6E400003-B5A3-F393-E0A9-E50E24DCCA9E",
+    "device_name": "QuickConnect-Pi"
+  },
+  "hotspot": {
+    "ssid": "QuickConnect-Pi",
+    "ip": "192.168.4.1",
+    "interface": "wlan0",
+    "dhcp_range_start": "192.168.4.2",
+    "dhcp_range_end": "192.168.4.20",
+    "channel": 6
+  },
+  "server": {
+    "host": "0.0.0.0",
+    "port": 8080
+  },
+  "logging": {
+    "level": "INFO",
+    "file": "/var/log/quickconnect.log"
+  }
+}

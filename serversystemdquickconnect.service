@@ -1,0 +1,16 @@
+[Unit]
+Description=QuickConnect IoT Provisioning Service
+After=network.target bluetooth.target
+
+[Service]
+Type=simple
+User=root
+WorkingDirectory=/opt/quickconnect
+ExecStart=/usr/bin/python3 /opt/quickconnect/quickconnect_server.py --mode hotspot
+Restart=always
+RestartSec=10
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target
