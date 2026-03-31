@@ -70,16 +70,20 @@ detect_os() {
     fi
 }
 
-check_raspberry_pi() {
-    if ! grep -q "Raspberry Pi" /proc/cpuinfo 2>/dev/null; then
-        print_warning "This doesn't appear to be a Raspberry Pi"
+check_device() {
+    if grep -q "Raspberry Pi" /proc/cpuinfo 2>/dev/null; then
+        print_success "Raspberry Pi detected"
+    elif [[ "$OS" == "ubuntu" ]]; then
+        print_success "Ubuntu system detected"
+        print_info "QuickConnect will run on this system"
+    else
+        print_warning "Not a Raspberry Pi or Ubuntu system"
+        print_info "QuickConnect works on any Debian-based Linux"
         read -p "Continue anyway? (y/N) " -n 1 -r
         echo
         if [[ ! $REPLY =~ ^[Yy]$ ]]; then
             exit 1
         fi
-    else
-        print_success "Raspberry Pi detected"
     fi
 }
 
@@ -227,7 +231,7 @@ After=network.target bluetooth.target
 Type=simple
 User=root
 WorkingDirectory=$INSTALL_DIR
-ExecStart=/usr/bin/python3 $INSTALL_DIR/quickconnect_server.py --mode hotspot
+ExecStart=/usr/bin/python3 $INSTALL_DIR/quickconnect_server.py --mode ble
 Restart=always
 RestartSec=10
 StandardOutput=journal
@@ -319,16 +323,17 @@ print_status() {
 print_next_steps() {
     echo "Next Steps:"
     echo ""
-    echo "1. Choose your provisioning mode:"
-    echo "   ${BLUE}BLE (Recommended):${NC}"
+    echo "1. Provisioning mode (currently set to BLE):"
+    echo "   ${BLUE}BLE Mode (Default - Currently Active):${NC}"
+    echo "     ✓ Already configured!"
+    echo "     ✓ Faster setup, no WiFi disconnection needed"
+    echo ""
+    echo "   ${BLUE}Switch to Hotspot Mode (if preferred):${NC}"
     echo "     sudo systemctl stop quickconnect"
     echo "     sudo nano $SERVICE_FILE"
-    echo "     # Change: --mode hotspot to --mode ble"
+    echo "     # Change: --mode ble to --mode hotspot"
     echo "     sudo systemctl daemon-reload"
     echo "     sudo systemctl start quickconnect"
-    echo ""
-    echo "   ${BLUE}Hotspot (Default):${NC}"
-    echo "     Already configured!"
     echo ""
     echo "2. Check service status:"
     echo "   ${BLUE}sudo systemctl status quickconnect${NC}"
@@ -337,6 +342,9 @@ print_next_steps() {
     echo "   ${BLUE}sudo journalctl -u quickconnect -f${NC}"
     echo ""
     echo "4. Use the QuickConnect iOS app to provision your device!"
+    echo "   • Open app and tap 'BLE Setup'"
+    echo "   • Device should appear as 'QuickConnect-Pi'"
+    echo "   • Enter your WiFi credentials"
     echo ""
     echo "Documentation: https://github.com/dasecure/quickconnect-iot"
     echo ""
@@ -353,7 +361,7 @@ main() {
     # System checks
     check_root
     detect_os
-    check_raspberry_pi
+    check_device
     
     echo ""
     
